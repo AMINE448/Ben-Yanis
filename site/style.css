@@ -172,3 +172,22 @@ tr.fav td { background: var(--fav); }
 .install { display: flex; gap: 10px; align-items: flex-start; background: var(--navy); color: #fff; border-radius: var(--radius); padding: 12px 14px; margin: 10px 0 4px; font-size: 13.5px; line-height: 1.5; }
 .install svg { vertical-align: -3px; }
 .install button { margin-left: auto; background: rgba(255,255,255,.15); border: 0; color: #fff; border-radius: 99px; width: 28px; height: 28px; flex: none; cursor: pointer; }
+
+/* ---------- raccourcis */
+.row.comp { align-items: center; padding: 12px 10px 12px 14px; }
+.links { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.btn { display: inline-block; padding: 7px 13px; border-radius: 9px; background: var(--navy); color: #fff !important; text-decoration: none; font-weight: 600; font-size: 13.5px; }
+.btn + .btn { background: var(--bg); color: var(--ink) !important; border: 1px solid var(--line); }
+.fav-btn { background: none; border: 0; padding: 10px; color: var(--muted); cursor: pointer; border-radius: 10px; flex: none; }
+.fav-btn.on { color: var(--sun); }
+.list a.team-link { display: block; padding: 0; border: 0; text-decoration: none; }
+.install { margin-bottom: 12px; }
+.del { background: none; border: 0; color: var(--muted); font-size: 15px; padding: 10px; cursor: pointer; flex: none; }
+.add { margin-top: 10px; padding: 0 14px; }
+.add summary { padding: 13px 0; font-weight: 600; cursor: pointer; color: var(--navy-2); list-style: none; }
+.add summary::-webkit-details-marker { display: none; }
+@media (prefers-color-scheme: dark) { .add summary { color: #9fb1ea; } }
+.add ol { margin: 0 0 10px; padding-left: 20px; color: var(--muted); font-size: 13.5px; }
+.add form { display: grid; gap: 8px; padding-bottom: 14px; }
+.add input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 16px; }
+.add button { padding: 11px; border-radius: 10px; border: 0; background: var(--navy); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; }
