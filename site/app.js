@@ -147,6 +147,7 @@
         <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         <input id="q" type="search" placeholder="Rechercher un championnat ou une équipe" autocomplete="off">
       </label>
+      ${installHint()}
       <div id="results"></div>
       <div id="home-body">
         <h2>Mes équipes</h2>
@@ -159,6 +160,18 @@
     renderFavs();
     const q = document.getElementById('q');
     q.addEventListener('input', () => search(q.value));
+  }
+
+  // Bandeau d'aide à l'installation, uniquement sur iPhone/iPad dans Safari
+  function installHint() {
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (!ios || navigator.standalone || localStorage.getItem('fp-install-ok')) return '';
+    return `<div class="install" id="install">
+      <div><b>Installer l'appli sur ton iPhone</b><br>
+      Dans Safari, touche <svg viewBox="0 0 24 24" width="16" height="16" aria-label="Partager"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      puis <b>« Sur l'écran d'accueil »</b>.</div>
+      <button aria-label="Fermer" onclick="localStorage.setItem('fp-install-ok','1');this.parentNode.remove()">✕</button>
+    </div>`;
   }
 
   function season(idx) {

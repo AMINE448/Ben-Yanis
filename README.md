@@ -15,7 +15,9 @@ Application personnelle et non officielle : les résultats officiels font foi su
 - « Mes équipes » : touche ★ Suivre sur une équipe pour la retrouver sur l'accueil (enregistré sur ton téléphone).
 - Recherche d'un championnat ou d'une équipe.
 - Bouton partager : chaque page a son propre lien (ex. le classement de D2 poule A).
-- S'installe sur l'écran d'accueil du téléphone comme une appli (menu du navigateur → « Ajouter à l'écran d'accueil »).
+- S'installe sur l'iPhone comme une vraie appli (icône, plein écran, fonctionne hors connexion avec les dernières données) :
+  ouvrir le lien dans **Safari** → bouton **Partager** → **« Sur l'écran d'accueil »**.
+  Sur Android : Chrome → menu ⋮ → « Ajouter à l'écran d'accueil ».
 
 ## Comment ça marche
 

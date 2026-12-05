@@ -167,3 +167,8 @@ tr.fav td { background: var(--fav); }
 .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 22px); transform: translate(-50%, 30px); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-weight: 600; font-size: 14px; opacity: 0; transition: .25s; pointer-events: none; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 .ext { display: inline-block; margin-top: 14px; color: var(--muted); font-size: 13px; }
+
+/* ---------- aide installation iPhone */
+.install { display: flex; gap: 10px; align-items: flex-start; background: var(--navy); color: #fff; border-radius: var(--radius); padding: 12px 14px; margin: 10px 0 4px; font-size: 13.5px; line-height: 1.5; }
+.install svg { vertical-align: -3px; }
+.install button { margin-left: auto; background: rgba(255,255,255,.15); border: 0; color: #fff; border-radius: 99px; width: 28px; height: 28px; flex: none; cursor: pointer; }
