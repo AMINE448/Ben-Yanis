@@ -1,0 +1,14 @@
+{
+  "name": "Foot Provence · Résultats",
+  "short_name": "Foot Provence",
+  "description": "Classements et résultats des championnats du District de Provence.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f5f9",
+  "theme_color": "#1d2b53",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

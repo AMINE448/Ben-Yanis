@@ -1,0 +1,24 @@
+{
+ "district": "District de Provence",
+ "updated": "2026-12-05T07:41:42+00:00",
+ "competitions": [
+  {
+   "cp": "457237",
+   "slug": "457237-departemental-2",
+   "name": "Départemental 2",
+   "cat": "Seniors",
+   "level": "Senior",
+   "season": "2026",
+   "groups": [
+    {
+     "ph": "1",
+     "gp": "1",
+     "name": "POULE A",
+     "teams": 14,
+     "matches": 14,
+     "phase": "1"
+    }
+   ]
+  }
+ ]
+}
