@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Foot Provence · Résultats</title>
+<meta name="description" content="Accès rapide aux classements et résultats des championnats du District de Provence.">
+<meta name="theme-color" content="#1d2b53">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Foot Provence">
+<meta name="format-detection" content="telephone=no">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/">
+    <img src="icon.svg" alt="" width="28" height="28">
+    <span>Foot Provence</span>
+  </a>
+  <button class="icon-btn" id="share" aria-label="Partager">
+    <svg viewBox="0 0 24 24" width="21" height="21"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="app"><p class="loading">Chargement…</p></main>
+<footer class="foot">
+  <p>Application personnelle, non officielle. Données issues du site public
+  <a href="https://epreuves.fff.fr/competition/engagement/rechercher?parent.cgNo=71&amp;cgNo=74&amp;type=championnat" target="_blank" rel="noopener">epreuves.fff.fr</a>.
+  Les résultats officiels font foi sur ce site.</p>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>
