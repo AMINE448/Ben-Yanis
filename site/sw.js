@@ -1,7 +1,7 @@
 /* Service worker : l'appli s'ouvre même sans réseau.
-   Fichiers de l'appli : cache d'abord. Données : réseau d'abord, cache en secours. */
-const CACHE = 'foot-provence-v1';
-const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'icon.svg', 'apple-touch-icon.png', 'manifest.webmanifest'];
+   Fichiers de l'appli : cache d'abord. Liste et code : réseau d'abord, cache en secours. */
+const CACHE = 'foot-provence-v2';
+const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'icon.svg', 'apple-touch-icon.png', 'manifest.webmanifest', 'competitions.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -16,7 +16,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  const networkFirst = url.pathname.includes('/data/') || url.pathname.endsWith('.js') || url.pathname.endsWith('.css') || e.request.mode === 'navigate';
+  const networkFirst = url.pathname.endsWith('.json') || url.pathname.endsWith('.js') || url.pathname.endsWith('.css') || e.request.mode === 'navigate';
   if (networkFirst) {
     e.respondWith(fetch(e.request).then(r => {
       if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
