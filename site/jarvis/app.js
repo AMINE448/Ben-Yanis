@@ -485,7 +485,16 @@ async function detectGpu() {
 }
 
 (async () => {
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+  if ('serviceWorker' in navigator) {
+    // Nouvelle version publiée : on recharge une fois pour l'afficher (sauf pendant un chargement ou une réponse).
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController && !reloaded && !loading && !generating) { reloaded = true; location.reload(); }
+    });
+    navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' })
+      .then(r => r.update()).catch(() => {});
+  }
   // Ancienne version : le modèle « Avancé » n'existe plus (trop gros pour Safari sur iPhone).
   if (!modelByKey(localStorage.getItem(LS.model))) localStorage.removeItem(LS.model);
   crashedKey = localStorage.getItem(LS.loading);

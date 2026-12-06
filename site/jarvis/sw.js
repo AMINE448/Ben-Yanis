@@ -1,6 +1,6 @@
 /* Service worker de Jarvis : l'appli s'ouvre sans réseau.
    Les fichiers du modèle (Hugging Face, GitHub) sont gardés en cache par WebLLM lui-même. */
-const CACHE = 'jarvis-v2';
+const CACHE = 'jarvis-v3';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'worker.js', 'web-llm.js',
   'icon.svg', 'apple-touch-icon.png', 'manifest.webmanifest'];
 
@@ -22,7 +22,8 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
     return;
   }
-  e.respondWith(fetch(e.request).then(r => {
+  // no-cache : on redemande toujours au serveur s'il y a une nouvelle version.
+  e.respondWith(fetch(e.request.url, { cache: 'no-cache' }).then(r => {
     if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return r;
   }).catch(() => caches.match(e.request, { ignoreSearch: true })

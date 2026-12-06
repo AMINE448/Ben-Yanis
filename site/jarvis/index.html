@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Jarvis">
 <meta name="format-detection" content="telephone=no">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header class="top">
@@ -51,10 +51,11 @@
     <p class="hint">Le modèle est téléchargé une seule fois dans ton iPhone, puis Jarvis marche même en mode avion. Wi-Fi conseillé.</p>
     <div id="models"></div>
     <p class="hint small">Tes messages ne quittent jamais le téléphone. Seul le téléchargement du modèle passe par Internet (Hugging Face et GitHub).</p>
+    <p class="hint small version">Jarvis · version 3</p>
   </form>
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>
