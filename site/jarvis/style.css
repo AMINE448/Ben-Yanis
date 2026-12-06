@@ -162,3 +162,18 @@ dialog::backdrop { background: rgba(0,0,0,.55); }
 .mic:disabled { opacity: .35; cursor: default; }
 .mic.rec { background: #d64545; border-color: #d64545; color: #fff; animation: pulse 1.2s infinite; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(214,69,69,.25); } }
+
+/* ---------- v4 : réglages */
+.sheet h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 20px 0 10px; }
+.seg { display: grid; gap: 8px; }
+.seg label { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; cursor: pointer; }
+.seg label.on { border-color: var(--accent); }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg span { color: var(--muted); font-size: 13.5px; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--muted); margin: 12px 0; }
+.field input[type=text], .field select {
+  font: inherit; font-size: 16px; color: var(--ink); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 12px; padding: 10px 12px; -webkit-appearance: none; appearance: none;
+}
+.field input[type=range] { width: 100%; accent-color: var(--accent); }
+.link.plain { color: var(--muted); }
