@@ -144,3 +144,21 @@ dialog::backdrop { background: rgba(0,0,0,.55); }
   font-size: 14.5px; box-shadow: 0 8px 30px rgba(0,0,0,.35); transition: .25s;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- v2 : démarrage, voix */
+.notice { background: #2b1d14; border: 1px solid #6b4520; border-radius: var(--radius); padding: 12px 14px; color: #ffd9b0; }
+.notice p { margin: 6px 0 0; font-size: 14.5px; }
+.start { text-align: center; padding: 6px 0 4px; }
+.start p { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
+.primary.big { width: 100%; padding: 16px; font-size: 18px; border-radius: 16px; }
+.progress .cancel { margin-top: 6px; padding-left: 0; color: var(--muted); }
+.msg .read { display: block; margin-top: 8px; background: none; border: 1px solid var(--line); border-radius: 99px; padding: 3px 10px; font-size: 13px; color: var(--muted); }
+.icon-btn#voice.on { color: var(--accent); }
+.composer textarea.off { opacity: .7; }
+.mic {
+  flex: none; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--panel); border: 1px solid var(--line); color: var(--ink); display: grid; place-items: center;
+}
+.mic:disabled { opacity: .35; cursor: default; }
+.mic.rec { background: #d64545; border-color: #d64545; color: #fff; animation: pulse 1.2s infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(214,69,69,.25); } }
