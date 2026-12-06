@@ -1,30 +1,28 @@
 /* Jarvis · IA de poche
    Le modèle de langage tourne dans le téléphone (WebGPU, via WebLLM).
    Les messages restent sur l'appareil : seuls les fichiers du modèle sont
-   téléchargés, une fois, puis gardés en cache. */
-import {
-  CreateWebWorkerMLCEngine,
-  hasModelInCache,
-  deleteModelAllInfoInCache,
-} from './web-llm.js';
+   téléchargés, une fois, puis gardés en cache.
+
+   iPhone : Safari ferme la page si elle dépasse ≈ 1,5 Go de mémoire.
+   D'où des petits modèles, un contexte réduit, aucun chargement automatique
+   et une détection des plantages au chargement. */
+import { CreateWebWorkerMLCEngine, deleteModelAllInfoInCache } from './web-llm.js';
 
 const MODELS = [
   {
-    key: 'leger', name: 'Léger', size: '≈ 0,7 Go',
-    desc: 'Rapide, pour les questions simples. Convient à la plupart des iPhone récents.',
+    key: 'mini', name: 'Mini', size: '≈ 0,3 Go', recommended: true,
+    desc: 'Le plus fiable sur iPhone. Rapide, idéal pour les questions du quotidien.',
+    ids: { f16: 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC', f32: 'Qwen2.5-0.5B-Instruct-q4f32_1-MLC' },
+  },
+  {
+    key: 'standard', name: 'Standard', size: '≈ 0,7 Go',
+    desc: 'Un peu plus malin mais plus lourd. Si Safari plante, reviens à Mini.',
     ids: { f16: 'Llama-3.2-1B-Instruct-q4f16_1-MLC', f32: 'Llama-3.2-1B-Instruct-q4f32_1-MLC' },
   },
-  {
-    key: 'equilibre', name: 'Équilibré', size: '≈ 0,9 Go', recommended: true,
-    desc: 'Le meilleur compromis, bon en français. iPhone 13 ou plus récent.',
-    ids: { f16: 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC', f32: 'Qwen2.5-1.5B-Instruct-q4f32_1-MLC' },
-  },
-  {
-    key: 'avance', name: 'Avancé', size: '≈ 1,7 Go',
-    desc: 'Plus intelligent mais plus lent. iPhone 15 Pro ou plus récent (8 Go de mémoire).',
-    ids: { f16: 'Qwen2.5-3B-Instruct-q4f16_1-MLC', f32: 'Qwen2.5-3B-Instruct-q4f32_1-MLC' },
-  },
 ];
+const CHAT_OPTS = { context_window_size: 2048 }; // moins de mémoire que les 4096 par défaut
+const HISTORY_CHARS = 3500;                       // ≈ 1 200 tokens d'historique envoyés
+const SILENCE_MS = 90000;                         // chargement sans nouvelles → abandon
 
 const SUGGESTIONS = [
   'Donne-moi 3 idées de repas rapides avec des pâtes',
@@ -33,25 +31,30 @@ const SUGGESTIONS = [
   'Fais-moi un programme de sport de 20 minutes sans matériel',
 ];
 
-const LS_CHAT = 'jarvis.chat';
-const LS_MODEL = 'jarvis.model';
-const HISTORY_CHARS = 7000; // ≈ 2 500 tokens d'historique envoyés au modèle
+const LS = { chat: 'jarvis.chat', model: 'jarvis.model', got: 'jarvis.downloaded', loading: 'jarvis.loading', voice: 'jarvis.voice' };
 
 const $ = s => document.querySelector(s);
-const chatEl = $('#chat'), input = $('#input'), sendBtn = $('#send');
+const chatEl = $('#chat'), input = $('#input'), sendBtn = $('#send'), micBtn = $('#mic'), voiceBtn = $('#voice');
 const chip = $('#modelChip'), sheet = $('#sheet'), modelsEl = $('#models');
 
 let variant = null;       // 'f16' | 'f32' | null (pas de WebGPU)
-let engine = null;
+let engine = null, worker = null;
 let loadedKey = null;
-let loading = false;
-let generating = false;
-let messages = load(LS_CHAT, []);
+let loading = false, generating = false;
+let crashedKey = null;    // modèle dont le dernier chargement a fait planter la page
+let messages = load(LS.chat, []);
+let voiceOn = localStorage.getItem(LS.voice) === '1';
 
 function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }
-function save() { localStorage.setItem(LS_CHAT, JSON.stringify(messages)); }
+function save() { localStorage.setItem(LS.chat, JSON.stringify(messages)); }
 const modelByKey = k => MODELS.find(m => m.key === k);
 const idOf = m => m.ids[variant];
+const isDownloaded = m => load(LS.got, []).includes(idOf(m));
+function markDownloaded(m, yes) {
+  const got = new Set(load(LS.got, []));
+  yes ? got.add(idOf(m)) : got.delete(idOf(m));
+  localStorage.setItem(LS.got, JSON.stringify([...got]));
+}
 
 function toast(text, ms = 3500) {
   const t = $('#toast');
@@ -85,19 +88,109 @@ function render(md) {
   }).join('');
 }
 
+/* ---------- voix : lecture des réponses (synthèse vocale de l'iPhone) */
+const synth = window.speechSynthesis;
+let frVoice = null;
+function pickVoice() {
+  const vs = synth?.getVoices() || [];
+  frVoice = vs.find(v => v.lang === 'fr-FR' && /premium|enhanced|amélioré/i.test(v.name))
+    || vs.find(v => v.lang === 'fr-FR') || vs.find(v => v.lang?.startsWith('fr')) || null;
+}
+if (synth) { pickVoice(); synth.addEventListener?.('voiceschanged', pickVoice); }
+function plain(md) {
+  return md.replace(/```[\s\S]*?```/g, ' (code) ').replace(/[`*_#>]/g, '').replace(/^\s*([-•]|\d+[.)])\s+/gm, '').trim();
+}
+function speak(md) {
+  if (!synth || !md) return;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(plain(md));
+  u.lang = 'fr-FR'; if (frVoice) u.voice = frVoice;
+  synth.speak(u);
+}
+let synthUnlocked = false;
+function unlockSynth() {
+  // iOS n'autorise la voix qu'après un geste de l'utilisateur : on la « réveille » au premier appui.
+  if (synthUnlocked || !synth) return;
+  synthUnlocked = true;
+  const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u);
+}
+function setVoiceBtn() {
+  voiceBtn.hidden = !synth;
+  voiceBtn.classList.toggle('on', voiceOn);
+  voiceBtn.setAttribute('aria-label', voiceOn ? 'Lecture à voix haute activée' : 'Lecture à voix haute désactivée');
+  voiceBtn.querySelector('.i-on').style.display = voiceOn ? '' : 'none';
+  voiceBtn.querySelector('.i-off').style.display = voiceOn ? 'none' : '';
+}
+
+/* ---------- voix : dictée (reconnaissance vocale de Safari, si disponible) */
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+function startDictation() {
+  if (!Recognition) { toast('Dictée indisponible ici : utilise le micro 🎤 du clavier de l\'iPhone.', 5000); input.focus(); return; }
+  if (rec) { rec.stop(); return; }
+  rec = new Recognition();
+  rec.lang = 'fr-FR'; rec.interimResults = true; rec.continuous = false;
+  const before = input.value ? input.value.trimEnd() + ' ' : '';
+  let finalText = '';
+  rec.onresult = e => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) finalText += e.results[i][0].transcript; else interim += e.results[i][0].transcript;
+    }
+    input.value = before + finalText + interim; autosize(); setComposer();
+  };
+  rec.onerror = e => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Autorise le micro pour Safari : Réglages › Apps › Safari › Micro. Sinon, utilise le micro 🎤 du clavier.', 6000);
+    else if (e.error !== 'aborted' && e.error !== 'no-speech') toast('La dictée a échoué. Utilise le micro 🎤 du clavier.', 4500);
+  };
+  rec.onend = () => {
+    rec = null; micBtn.classList.remove('rec');
+    if (finalText.trim() && !loading && loadedKey) send();
+  };
+  unlockSynth();
+  micBtn.classList.add('rec');
+  try { rec.start(); } catch { rec = null; micBtn.classList.remove('rec'); toast('Dictée indisponible : utilise le micro 🎤 du clavier.', 4500); }
+}
+
 /* ---------- affichage */
 function bubble(role, text) {
   const div = document.createElement('div');
   div.className = `msg ${role}`;
-  if (role === 'user') div.textContent = text; else div.innerHTML = render(text);
+  if (role === 'user') div.textContent = text; else { div.innerHTML = render(text); addReadBtn(div, text); }
   chatEl.append(div);
   return div;
+}
+function addReadBtn(div, text) {
+  if (!synth || !text) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'read'; b.textContent = '🔊 Écouter';
+  b.addEventListener('click', () => speak(text));
+  div.append(b);
 }
 function scrollDown() { window.scrollTo({ top: document.body.scrollHeight }); }
 
 function renderChat() {
   chatEl.innerHTML = '';
   if (!variant) return renderNoGpu();
+  if (crashedKey && !loadedKey && !loading) {
+    const c = document.createElement('section');
+    c.className = 'notice';
+    const m = modelByKey(crashedKey);
+    c.innerHTML = `<strong>Le dernier démarrage n'a pas abouti.</strong>
+      <p>Safari a sûrement manqué de mémoire avec le modèle « ${esc(m?.name || ({ avance: 'Avancé', equilibre: 'Équilibré' }[crashedKey] ?? crashedKey))} ». ${crashedKey === 'mini'
+        ? 'Ferme les autres onglets de Safari et les applis ouvertes, puis réessaie.'
+        : 'Essaie le modèle <strong>Mini</strong>, il est fait pour l\'iPhone.'}</p>`;
+    chatEl.append(c);
+  }
+  const ready = MODELS.find(m => isDownloaded(m) && m.key === localStorage.getItem(LS.model)) || MODELS.find(isDownloaded);
+  if (!loadedKey && !loading && ready) {
+    const s = document.createElement('section');
+    s.className = 'start';
+    s.innerHTML = `<button class="primary big" type="button">▶︎ Démarrer Jarvis</button>
+      <p>Modèle ${esc(ready.name)}, déjà dans le téléphone. Démarrage en quelques secondes.</p>`;
+    s.querySelector('button').addEventListener('click', () => { unlockSynth(); useModel(ready.key); });
+    chatEl.append(s);
+  }
   if (!messages.length) {
     const w = document.createElement('section');
     w.className = 'welcome';
@@ -105,17 +198,17 @@ function renderChat() {
       <img src="icon.svg" alt="" width="64" height="64">
       <h1>Bonjour, je suis Jarvis</h1>
       <p>Une IA qui tourne <strong>dans ton iPhone</strong> : pas de compte, pas d'abonnement, et tes messages ne sont envoyés nulle part.</p>
-      ${loadedKey ? '' : '<button class="primary" id="pick">Choisir et télécharger un modèle</button>'}
+      ${loadedKey || ready ? '' : '<button class="primary" id="pick" type="button">Choisir et télécharger un modèle</button>'}
       <div class="sugg">${SUGGESTIONS.map(s => `<button type="button">${esc(s)}</button>`).join('')}</div>`;
     chatEl.append(w);
     w.querySelector('#pick')?.addEventListener('click', openSheet);
     w.querySelectorAll('.sugg button').forEach(b => b.addEventListener('click', () => {
-      if (!loadedKey) return openSheet();
-      input.value = b.textContent; send();
+      if (!loadedKey) return loading ? null : (ready ? (unlockSynth(), useModel(ready.key)) : openSheet());
+      input.value = b.textContent; unlockSynth(); send();
     }));
   }
   for (const m of messages) bubble(m.role, m.content);
-  scrollDown();
+  if (messages.length) scrollDown();
 }
 
 function renderNoGpu() {
@@ -138,49 +231,58 @@ function setChip() {
 
 function setComposer() {
   const ready = !!loadedKey && !loading;
-  input.disabled = !ready;
-  input.placeholder = ready ? 'Écris ton message…' : (loading ? 'Chargement du modèle…' : 'Choisis d\'abord un modèle');
+  input.readOnly = !ready;
+  input.classList.toggle('off', !ready);
+  input.placeholder = ready ? 'Écris ou dicte ton message…' : (loading ? 'Démarrage de Jarvis…' : 'Touche ici pour démarrer');
   sendBtn.disabled = !(ready && (generating || input.value.trim()));
+  micBtn.disabled = !ready || generating;
   sendBtn.classList.toggle('stop', generating);
   sendBtn.setAttribute('aria-label', generating ? 'Arrêter' : 'Envoyer');
 }
 
 /* ---------- choix du modèle */
-async function openSheet() {
+function openSheet() {
   if (!variant) return;
+  renderModels();
   sheet.showModal();
-  await renderModels();
 }
 
-async function renderModels() {
-  const cached = await Promise.all(MODELS.map(m => hasModelInCache(idOf(m)).catch(() => false)));
-  modelsEl.innerHTML = MODELS.map((m, i) => `
+function renderModels() {
+  modelsEl.innerHTML = MODELS.map(m => {
+    const got = isDownloaded(m);
+    return `
     <div class="model ${m.key === loadedKey ? 'active' : ''}">
       <div class="model-top">
         <strong>${m.name}</strong>
         ${m.recommended ? '<span class="tag">conseillé</span>' : ''}
-        <span class="size">${cached[i] ? '✓ dans le téléphone' : m.size}</span>
+        <span class="size">${got ? '✓ dans le téléphone' : m.size}</span>
       </div>
       <p>${m.desc}</p>
       <div class="model-actions">
         ${m.key === loadedKey
           ? '<span class="ok">En service</span>'
-          : `<button type="button" class="primary small" data-use="${m.key}" ${loading ? 'disabled' : ''}>${cached[i] ? 'Utiliser' : 'Télécharger'}</button>`}
-        ${cached[i] ? `<button type="button" class="link" data-del="${m.key}" ${loading ? 'disabled' : ''}>Supprimer</button>` : ''}
+          : `<button type="button" class="primary small" data-use="${m.key}" ${loading ? 'disabled' : ''}>${got ? 'Utiliser' : 'Télécharger'}</button>`}
+        ${got ? `<button type="button" class="link" data-del="${m.key}" ${loading ? 'disabled' : ''}>Supprimer</button>` : ''}
       </div>
-    </div>`).join('');
-  modelsEl.querySelectorAll('[data-use]').forEach(b => b.addEventListener('click', () => { sheet.close(); useModel(b.dataset.use); }));
+    </div>`;
+  }).join('');
+  modelsEl.querySelectorAll('[data-use]').forEach(b => b.addEventListener('click', () => { sheet.close(); unlockSynth(); useModel(b.dataset.use); }));
   modelsEl.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => removeModel(b.dataset.del)));
+}
+
+async function stopEngine() {
+  const w = worker, e = engine;
+  engine = null; worker = null; loadedKey = null;
+  if (e) await Promise.race([e.unload().catch(() => {}), new Promise(r => setTimeout(r, 3000))]);
+  w?.terminate();
 }
 
 async function removeModel(key) {
   const m = modelByKey(key);
   if (!confirm(`Supprimer le modèle « ${m.name} » du téléphone ? Il faudra le retélécharger pour l'utiliser.`)) return;
-  if (key === loadedKey) {
-    await engine?.unload().catch(() => {});
-    loadedKey = null; localStorage.removeItem(LS_MODEL);
-  }
+  if (key === loadedKey) { await stopEngine(); localStorage.removeItem(LS.model); }
   await deleteModelAllInfoInCache(idOf(m)).catch(() => {});
+  markDownloaded(m, false);
   toast('Modèle supprimé, place libérée.');
   setChip(); setComposer(); renderChat(); renderModels();
 }
@@ -190,55 +292,74 @@ function progressBox() {
   if (!box) {
     box = document.createElement('section');
     box.id = 'progress'; box.className = 'progress';
-    box.innerHTML = '<p class="ptitle"></p><div class="bar"><span></span></div><p class="pdetail"></p>';
+    box.innerHTML = '<p class="ptitle"></p><div class="bar"><span></span></div><p class="pdetail"></p><button type="button" class="link cancel">Annuler</button>';
+    box.querySelector('.cancel').addEventListener('click', () => cancelLoad?.('Démarrage annulé.'));
     chatEl.prepend(box);
   }
   return box;
 }
 
 function frenchStatus(text) {
-  if (/fetch|download/i.test(text)) return 'Téléchargement du modèle';
+  if (/fetch|download/i.test(text)) return 'Téléchargement';
   if (/shader|compil/i.test(text)) return 'Préparation de la puce graphique';
-  if (/cache|load/i.test(text)) return 'Chargement depuis le téléphone';
+  if (/cache|load/i.test(text)) return 'Chargement';
   return 'Préparation';
 }
+
+let cancelLoad = null;
 
 async function useModel(key) {
   const m = modelByKey(key);
   if (loading || generating) return;
-  loading = true; setChip(); setComposer();
+  loading = true; crashedKey = null; setChip(); setComposer(); renderChat();
   navigator.storage?.persist?.().catch(() => {});
-  const wasCached = await hasModelInCache(idOf(m)).catch(() => false);
+  const wasCached = isDownloaded(m);
+  // Si la page est tuée pendant le chargement, ce repère reste et on le verra au prochain lancement.
+  localStorage.setItem(LS.loading, key);
   const box = progressBox();
-  box.querySelector('.ptitle').textContent = `${wasCached ? 'Chargement' : 'Téléchargement'} du modèle ${m.name}…`;
+  box.querySelector('.ptitle').textContent = `${wasCached ? 'Démarrage' : 'Téléchargement'} du modèle ${m.name}…`;
   box.querySelector('.pdetail').textContent = wasCached ? 'Quelques secondes.' : `${m.size}. Garde l'appli ouverte et l'écran allumé.`;
   scrollTo({ top: 0 });
+
+  let lastNews = Date.now();
   const onProgress = r => {
-    const box = progressBox();
+    lastNews = Date.now();
+    const b = progressBox();
     const pct = Math.round((r.progress || 0) * 100);
-    box.querySelector('.bar span').style.width = pct + '%';
-    box.querySelector('.ptitle').textContent = `${frenchStatus(r.text || '')} ${m.name} · ${pct} %`;
+    b.querySelector('.bar span').style.width = pct + '%';
+    b.querySelector('.ptitle').textContent = `${frenchStatus(r.text || '')} · ${m.name} · ${pct} %`;
   };
+
+  let watchdog;
+  const aborted = new Promise((_, reject) => {
+    cancelLoad = msg => reject(new Error('CANCEL:' + msg));
+    watchdog = setInterval(() => {
+      if (Date.now() - lastNews > SILENCE_MS) reject(new Error('CANCEL:Le démarrage ne progresse plus. Ferme les autres applis et réessaie, ou choisis Mini.'));
+    }, 5000);
+  });
+
   try {
-    if (!engine) {
-      const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
-      engine = await CreateWebWorkerMLCEngine(worker, idOf(m), { initProgressCallback: onProgress });
-    } else {
-      engine.setInitProgressCallback(onProgress);
-      await engine.reload(idOf(m));
-    }
+    await stopEngine(); // un seul modèle en mémoire à la fois
+    worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+    worker.addEventListener('error', () => cancelLoad?.('Le moteur de Jarvis s\'est arrêté. Réessaie, ou choisis Mini.'));
+    const created = CreateWebWorkerMLCEngine(worker, idOf(m), { initProgressCallback: onProgress }, CHAT_OPTS);
+    engine = await Promise.race([created, aborted]);
     loadedKey = key;
-    localStorage.setItem(LS_MODEL, key);
+    markDownloaded(m, true);
+    localStorage.setItem(LS.model, key);
     toast(`Jarvis est prêt (${m.name}). Il marche maintenant hors ligne.`);
   } catch (err) {
     console.error(err);
+    await stopEngine();
     const msg = String(err?.message || err);
-    if (/quota|storage/i.test(msg)) toast('Plus assez de place sur l\'iPhone pour ce modèle. Libère de l\'espace ou choisis « Léger ».', 7000);
-    else if (/memory|device|lost|buffer|OOM/i.test(msg)) toast('Pas assez de mémoire pour ce modèle sur cet iPhone. Essaie un modèle plus petit.', 7000);
-    else if (/network|fetch|Failed to fetch/i.test(msg)) toast('Le téléchargement a été coupé. Vérifie la connexion et réessaie : il reprendra où il en était.', 7000);
-    else toast('Le modèle n\'a pas pu démarrer : ' + msg.slice(0, 140), 8000);
-    loadedKey = null;
+    if (msg.startsWith('CANCEL:')) toast(msg.slice(7), 7000);
+    else if (/quota|storage/i.test(msg)) toast('Plus assez de place sur l\'iPhone pour ce modèle. Libère de l\'espace ou choisis Mini.', 7000);
+    else if (/memory|device|lost|buffer|OOM/i.test(msg)) toast('Pas assez de mémoire pour ce modèle. Choisis Mini.', 7000);
+    else if (/network|fetch/i.test(msg)) toast('Le téléchargement a été coupé. Vérifie la connexion et réessaie : il reprendra où il en était.', 7000);
+    else toast('Jarvis n\'a pas pu démarrer : ' + msg.slice(0, 140), 8000);
   } finally {
+    clearInterval(watchdog); cancelLoad = null;
+    localStorage.removeItem(LS.loading);
     loading = false;
     $('#progress')?.remove();
     setChip(); setComposer(); renderChat();
@@ -250,9 +371,9 @@ function contextFor(history) {
   const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const system = {
     role: 'system',
-    content: `Tu es Jarvis, un assistant personnel bienveillant qui fonctionne entièrement hors ligne sur l'iPhone de l'utilisateur. ` +
-      `Nous sommes le ${today}. Réponds en français, de façon claire et concise, sauf si on te demande une autre langue. ` +
-      `Tu n'as pas accès à Internet ni à l'actualité récente : dis-le si une question l'exige, et dis-le aussi quand tu n'es pas sûr.`,
+    content: `Tu es Jarvis, un assistant personnel bienveillant qui fonctionne hors ligne sur l'iPhone de l'utilisateur. ` +
+      `Nous sommes le ${today}. Réponds toujours en français, de façon claire et courte, sauf si on te demande une autre langue. ` +
+      `Tu n'as pas accès à Internet ni à l'actualité : dis-le si une question l'exige, et dis-le aussi quand tu n'es pas sûr.`,
   };
   const kept = [];
   let total = 0;
@@ -268,20 +389,21 @@ function contextFor(history) {
 async function send() {
   const text = input.value.trim();
   if (!text || !loadedKey || loading || generating) return;
+  synth?.cancel();
   if (!messages.length) chatEl.innerHTML = '';
   messages.push({ role: 'user', content: text });
   save();
   bubble('user', text);
-  input.value = ''; autosize();
+  input.value = ''; autosize(); input.blur();
   const out = bubble('assistant', '');
   out.classList.add('typing');
   scrollDown();
   generating = true; setComposer();
-  let reply = '';
+  let reply = '', failed = false;
   let frame = 0;
   try {
     const stream = await engine.chat.completions.create({
-      messages: contextFor(messages), stream: true, temperature: 0.7, max_tokens: 1024,
+      messages: contextFor(messages), stream: true, temperature: 0.6, max_tokens: 512,
     });
     for await (const chunk of stream) {
       reply += chunk.choices[0]?.delta?.content || '';
@@ -292,15 +414,18 @@ async function send() {
     }
   } catch (err) {
     console.error(err);
-    if (!reply) reply = '⚠️ Je n\'ai pas pu répondre. Si ça se répète, ferme et rouvre l\'appli, ou choisis un modèle plus petit.';
+    failed = !reply;
+    if (!reply) reply = '⚠️ Je n\'ai pas pu répondre. Ferme et rouvre l\'appli, puis touche « Démarrer Jarvis ».';
   } finally {
     cancelAnimationFrame(frame);
     out.classList.remove('typing');
     reply = reply.trim() || '…';
     out.innerHTML = render(reply);
+    addReadBtn(out, reply);
     messages.push({ role: 'assistant', content: reply });
     save();
     generating = false; setComposer(); scrollDown();
+    if (voiceOn && !failed) speak(reply);
   }
 }
 
@@ -312,21 +437,44 @@ function autosize() {
 /* ---------- événements */
 $('#composer').addEventListener('submit', e => {
   e.preventDefault();
+  unlockSynth();
   if (generating) engine?.interruptGenerate(); else send();
 });
 input.addEventListener('input', () => { autosize(); setComposer(); });
 input.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); unlockSynth(); send(); }
+});
+input.addEventListener('click', () => {
+  if (loadedKey || loading || !variant) return;
+  const ready = MODELS.find(m => isDownloaded(m) && m.key === localStorage.getItem(LS.model)) || MODELS.find(isDownloaded);
+  ready ? (unlockSynth(), useModel(ready.key)) : openSheet();
+});
+micBtn.addEventListener('click', startDictation);
+voiceBtn.addEventListener('click', () => {
+  voiceOn = !voiceOn;
+  localStorage.setItem(LS.voice, voiceOn ? '1' : '0');
+  setVoiceBtn();
+  if (voiceOn) { unlockSynth(); speak('Lecture à voix haute activée.'); toast('Jarvis lira ses réponses à voix haute. Vérifie que le mode silencieux est coupé.', 4500); }
+  else { synth?.cancel(); toast('Lecture à voix haute désactivée.'); }
 });
 chip.addEventListener('click', openSheet);
 $('#newChat').addEventListener('click', () => {
   if (generating) return;
   if (messages.length && !confirm('Effacer cette conversation et en commencer une nouvelle ?')) return;
+  synth?.cancel();
   messages = []; save(); renderChat();
 });
 sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
 
 /* ---------- démarrage */
+async function cleanLegacy() {
+  // La 1re version proposait des modèles plus gros : on libère leur place une fois pour toutes.
+  if (localStorage.getItem('jarvis.cleaned')) return;
+  const old = ['Qwen2.5-3B-Instruct', 'Qwen2.5-1.5B-Instruct'].flatMap(b => [`${b}-q4f16_1-MLC`, `${b}-q4f32_1-MLC`]);
+  for (const id of old) await deleteModelAllInfoInCache(id).catch(() => {});
+  localStorage.setItem('jarvis.cleaned', '1');
+}
+
 async function detectGpu() {
   try {
     if (!navigator.gpu) return null;
@@ -338,9 +486,14 @@ async function detectGpu() {
 
 (async () => {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+  // Ancienne version : le modèle « Avancé » n'existe plus (trop gros pour Safari sur iPhone).
+  if (!modelByKey(localStorage.getItem(LS.model))) localStorage.removeItem(LS.model);
+  crashedKey = localStorage.getItem(LS.loading);
+  localStorage.removeItem(LS.loading);
   variant = await detectGpu();
-  setChip(); setComposer(); renderChat();
-  if (!variant) { chip.disabled = true; return; }
-  const saved = modelByKey(localStorage.getItem(LS_MODEL));
-  if (saved && await hasModelInCache(idOf(saved)).catch(() => false)) useModel(saved.key);
+  setVoiceBtn(); setChip(); setComposer();
+  if (!variant) { chip.disabled = true; micBtn.hidden = true; }
+  renderChat();
+  cleanLegacy();
+  // Pas de démarrage automatique : si le modèle fait planter Safari, on ne veut pas de boucle.
 })();
