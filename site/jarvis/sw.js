@@ -1,6 +1,6 @@
 /* Service worker de Jarvis : l'appli s'ouvre sans réseau.
    Les fichiers du modèle (Hugging Face, GitHub) sont gardés en cache par WebLLM lui-même. */
-const CACHE = 'jarvis-v3';
+const CACHE = 'jarvis-v4';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'worker.js', 'web-llm.js',
   'icon.svg', 'apple-touch-icon.png', 'manifest.webmanifest'];
 

@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Jarvis">
 <meta name="format-detection" content="telephone=no">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <header class="top">
@@ -45,17 +45,19 @@
 <dialog id="sheet">
   <form method="dialog" class="sheet">
     <div class="sheet-head">
-      <h2>Le cerveau de Jarvis</h2>
+      <h2>Réglages de Jarvis</h2>
       <button class="icon-btn" value="close" aria-label="Fermer">✕</button>
     </div>
+    <div id="settings"></div>
+    <h3>Cerveau</h3>
     <p class="hint">Le modèle est téléchargé une seule fois dans ton iPhone, puis Jarvis marche même en mode avion. Wi-Fi conseillé.</p>
     <div id="models"></div>
     <p class="hint small">Tes messages ne quittent jamais le téléphone. Seul le téléchargement du modèle passe par Internet (Hugging Face et GitHub).</p>
-    <p class="hint small version">Jarvis · version 3</p>
+    <p class="hint small version">Jarvis · version 4</p>
   </form>
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>

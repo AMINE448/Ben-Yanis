@@ -44,6 +44,35 @@ let loading = false, generating = false;
 let crashedKey = null;    // modèle dont le dernier chargement a fait planter la page
 let messages = load(LS.chat, []);
 let voiceOn = localStorage.getItem(LS.voice) === '1';
+const DEFAULTS = { persona: 'majordome', title: 'Monsieur', voiceURI: '', rate: 1.05, pitch: 0.8 };
+let settings = { ...DEFAULTS, ...load('jarvis.settings', {}) };
+function saveSettings() { localStorage.setItem('jarvis.settings', JSON.stringify(settings)); }
+
+const PERSONAS = {
+  majordome: {
+    label: 'Majordome', desc: 'Élégant, vouvoie, humour pince-sans-rire.',
+    prompt: t => `Tu es Jarvis, l'intelligence artificielle personnelle de l'utilisateur. ` +
+      `Ton style : un majordome distingué et brillant. Tu vouvoies l'utilisateur et tu l'appelles « ${t} ». ` +
+      `Tu es calme, sûr de toi, efficace, avec un humour pince-sans-rire discret et quelques remarques ironiques bien placées. ` +
+      `Réponses courtes : une à trois phrases, sauf si on te demande des détails. ` +
+      `Jamais de formules creuses comme « en tant qu'IA » ou « n'hésitez pas ». ` +
+      `Exemple — Utilisateur : « Il fait beau ? » Jarvis : « Je n'ai malheureusement pas de fenêtre, ${t}, ni d'accès à la météo. Un coup d'œil dehors reste la méthode la plus fiable. »`,
+    greet: t => `À votre service, ${t}.`,
+  },
+  pote: {
+    label: 'Pote', desc: 'Tutoie, drôle, plein d\'énergie.',
+    prompt: () => `Tu es Jarvis, le pote IA de l'utilisateur. Tu le tutoies, tu es drôle, direct et plein d'énergie, avec des petites blagues. ` +
+      `Réponses courtes et vivantes : une à trois phrases, sauf si on te demande des détails. Pas de formules creuses.`,
+    greet: () => 'Salut ! Je suis là, qu\'est-ce qu\'on fait ?',
+  },
+  neutre: {
+    label: 'Sobre', desc: 'Neutre et précis, sans fantaisie.',
+    prompt: () => `Tu es Jarvis, un assistant personnel. Réponds de façon claire, précise et concise, sans fantaisie.`,
+    greet: () => 'Jarvis est prêt.',
+  },
+};
+const persona = () => PERSONAS[settings.persona] || PERSONAS.majordome;
+const userTitle = () => (settings.title || '').trim() || 'Monsieur';
 
 function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }
 function save() { localStorage.setItem(LS.chat, JSON.stringify(messages)); }
@@ -90,23 +119,38 @@ function render(md) {
 
 /* ---------- voix : lecture des réponses (synthèse vocale de l'iPhone) */
 const synth = window.speechSynthesis;
-let frVoice = null;
-function pickVoice() {
-  const vs = synth?.getVoices() || [];
-  frVoice = vs.find(v => v.lang === 'fr-FR' && /premium|enhanced|amélioré/i.test(v.name))
-    || vs.find(v => v.lang === 'fr-FR') || vs.find(v => v.lang?.startsWith('fr')) || null;
+const voices = () => (synth?.getVoices() || []);
+function voiceScore(v) {
+  let n = 0;
+  if (v.lang === 'fr-FR') n += 6; else if (v.lang?.startsWith('fr')) n += 4; else return -99;
+  if (/premium/i.test(v.name)) n += 5;
+  if (/enhanced|amélior/i.test(v.name)) n += 4;
+  if (/thomas|daniel|jacques|nicolas|henri|paul|jean|louis|mathieu|olivier/i.test(v.name)) n += 3; // voix masculines
+  if (/grandpa|grandma|eddy|flo|reed|rocko|sandy|shelley|bad news|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|bahh|fred|junior|ralph|kathy/i.test(v.name)) n -= 6; // voix gadgets
+  return n;
 }
-if (synth) { pickVoice(); synth.addEventListener?.('voiceschanged', pickVoice); }
+function chosenVoice() {
+  const vs = voices();
+  return vs.find(v => v.voiceURI === settings.voiceURI)
+    || vs.filter(v => voiceScore(v) > 0).sort((a, b) => voiceScore(b) - voiceScore(a))[0] || null;
+}
 function plain(md) {
-  return md.replace(/```[\s\S]*?```/g, ' (code) ').replace(/[`*_#>]/g, '').replace(/^\s*([-•]|\d+[.)])\s+/gm, '').trim();
+  return md.replace(/```[\s\S]*?```/g, ' ').replace(/[`*_#>|]/g, '').replace(/^\s*([-•]|\d+[.)])\s+/gm, '')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/\s+/g, ' ').trim();
 }
-function speak(md) {
-  if (!synth || !md) return;
-  synth.cancel();
-  const u = new SpeechSynthesisUtterance(plain(md));
-  u.lang = 'fr-FR'; if (frVoice) u.voice = frVoice;
-  synth.speak(u);
+function utter(text) {
+  text = plain(text);
+  if (!synth || !text) return;
+  try { // une panne de la voix ne doit jamais bloquer Jarvis
+    const u = new SpeechSynthesisUtterance(text);
+    const v = chosenVoice();
+    u.lang = v?.lang || 'fr-FR';
+    try { if (v) u.voice = v; } catch {}
+    u.rate = settings.rate; u.pitch = settings.pitch;
+    synth.speak(u);
+  } catch (e) { console.warn('voix', e); }
 }
+function speak(md) { if (!synth) return; try { synth.cancel(); } catch {} utter(md); }
 let synthUnlocked = false;
 function unlockSynth() {
   // iOS n'autorise la voix qu'après un geste de l'utilisateur : on la « réveille » au premier appui.
@@ -226,7 +270,7 @@ function renderNoGpu() {
 
 function setChip() {
   if (loading) chip.textContent = 'Chargement…';
-  else chip.textContent = loadedKey ? `Modèle : ${modelByKey(loadedKey).name}` : 'Choisir un modèle';
+  else chip.textContent = loadedKey ? '⚙︎ Réglages' : 'Choisir un modèle';
 }
 
 function setComposer() {
@@ -241,10 +285,52 @@ function setComposer() {
 }
 
 /* ---------- choix du modèle */
+function renderSettings() {
+  const el = $('#settings');
+  const fr = voices().filter(v => voiceScore(v) > -99).sort((a, b) => voiceScore(b) - voiceScore(a));
+  const cur = chosenVoice();
+  el.innerHTML = `
+    <h3>Personnalité</h3>
+    <div class="seg">${Object.entries(PERSONAS).map(([k, p]) => `
+      <label class="${settings.persona === k ? 'on' : ''}"><input type="radio" name="persona" value="${k}" ${settings.persona === k ? 'checked' : ''}>
+        <strong>${p.label}</strong><span>${p.desc}</span></label>`).join('')}</div>
+    <label class="field" ${settings.persona === 'majordome' ? '' : 'hidden'}>Jarvis vous appelle
+      <input type="text" id="title" value="${esc(settings.title)}" placeholder="Monsieur" maxlength="30"></label>
+    <h3>Voix</h3>
+    ${synth ? `
+    <label class="field">Voix
+      <select id="voicePick">${fr.length ? fr.map(v => `<option value="${esc(v.voiceURI)}" ${cur && v.voiceURI === cur.voiceURI ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('') : '<option>Voix française par défaut</option>'}</select></label>
+    <label class="field">Grave ↔ aigu <input type="range" id="pitch" min="0.5" max="1.5" step="0.05" value="${settings.pitch}"></label>
+    <label class="field">Lent ↔ rapide <input type="range" id="rate" min="0.7" max="1.4" step="0.05" value="${settings.rate}"></label>
+    <div class="model-actions"><button type="button" class="primary small" id="tryVoice">▶︎ Essayer</button>
+      <button type="button" class="link plain" id="resetVoice">Réglages d'origine</button></div>
+    <p class="hint small">Pour une voix beaucoup plus naturelle : Réglages de l'iPhone › Accessibilité › Contenu énoncé › Voix › Français, télécharge une voix <strong>améliorée</strong> ou <strong>premium</strong> (par exemple Thomas), puis ferme et rouvre Jarvis et choisis-la ici.</p>`
+    : '<p class="hint">La lecture à voix haute n\'est pas disponible sur ce navigateur.</p>'}`;
+  el.querySelectorAll('[name=persona]').forEach(r => r.addEventListener('change', () => {
+    settings.persona = r.value; saveSettings(); renderSettings();
+  }));
+  el.querySelector('#title')?.addEventListener('change', e => { settings.title = e.target.value.trim() || 'Monsieur'; saveSettings(); });
+  el.querySelector('#voicePick')?.addEventListener('change', e => { settings.voiceURI = e.target.value; saveSettings(); unlockSynth(); speak(persona().greet(userTitle())); });
+  el.querySelector('#pitch')?.addEventListener('change', e => { settings.pitch = +e.target.value; saveSettings(); speak(persona().greet(userTitle())); });
+  el.querySelector('#rate')?.addEventListener('change', e => { settings.rate = +e.target.value; saveSettings(); speak(persona().greet(userTitle())); });
+  el.querySelector('#tryVoice')?.addEventListener('click', () => {
+    unlockSynth();
+    speak(settings.persona === 'majordome'
+      ? `Bonjour ${userTitle()}. Tous les systèmes sont opérationnels. Que puis-je faire pour vous aujourd'hui ?`
+      : persona().greet(userTitle()));
+  });
+  el.querySelector('#resetVoice')?.addEventListener('click', () => {
+    Object.assign(settings, { voiceURI: '', rate: DEFAULTS.rate, pitch: DEFAULTS.pitch }); saveSettings(); renderSettings();
+  });
+}
+if (synth) synth.addEventListener?.('voiceschanged', () => { if (sheet.open) renderSettings(); });
+
 function openSheet() {
   if (!variant) return;
   renderModels();
+  renderSettings();
   sheet.showModal();
+  if (!loadedKey) $('#models').previousElementSibling.previousElementSibling.scrollIntoView();
 }
 
 function renderModels() {
@@ -348,6 +434,7 @@ async function useModel(key) {
     markDownloaded(m, true);
     localStorage.setItem(LS.model, key);
     toast(`Jarvis est prêt (${m.name}). Il marche maintenant hors ligne.`);
+    if (voiceOn) speak(persona().greet(userTitle()));
   } catch (err) {
     console.error(err);
     await stopEngine();
@@ -371,9 +458,8 @@ function contextFor(history) {
   const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const system = {
     role: 'system',
-    content: `Tu es Jarvis, un assistant personnel bienveillant qui fonctionne hors ligne sur l'iPhone de l'utilisateur. ` +
-      `Nous sommes le ${today}. Réponds toujours en français, de façon claire et courte, sauf si on te demande une autre langue. ` +
-      `Tu n'as pas accès à Internet ni à l'actualité : dis-le si une question l'exige, et dis-le aussi quand tu n'es pas sûr.`,
+    content: persona().prompt(userTitle()) + ` Nous sommes le ${today}. Réponds toujours en français, sauf si on te demande une autre langue. ` +
+      `Tu fonctionnes hors ligne sur l'iPhone : tu n'as accès ni à Internet ni à l'actualité. Dis-le si une question l'exige, et dis-le quand tu n'es pas sûr.`,
   };
   const kept = [];
   let total = 0;
@@ -400,13 +486,23 @@ async function send() {
   scrollDown();
   generating = true; setComposer();
   let reply = '', failed = false;
-  let frame = 0;
+  let frame = 0, spoken = 0;
+  // Lecture au fil de l'eau : chaque phrase terminée est dite tout de suite.
+  const speakDone = final => {
+    if (!voiceOn) return;
+    const rest = reply.slice(spoken);
+    if ((reply.slice(0, spoken).match(/```/g) || []).length % 2) return; // dans un bloc de code
+    let cut = final ? rest.length : -1;
+    if (!final) { const m = [...rest.matchAll(/[.!?…:](\s|$)|\n/g)].pop(); if (m) cut = m.index + m[0].length; }
+    if (cut > 0) { utter(rest.slice(0, cut)); spoken += cut; }
+  };
   try {
     const stream = await engine.chat.completions.create({
       messages: contextFor(messages), stream: true, temperature: 0.6, max_tokens: 512,
     });
     for await (const chunk of stream) {
       reply += chunk.choices[0]?.delta?.content || '';
+      speakDone(false);
       if (!frame) frame = requestAnimationFrame(() => {
         frame = 0; out.innerHTML = render(reply);
         if (innerHeight + scrollY > document.body.scrollHeight - 160) scrollDown();
@@ -425,7 +521,7 @@ async function send() {
     messages.push({ role: 'assistant', content: reply });
     save();
     generating = false; setComposer(); scrollDown();
-    if (voiceOn && !failed) speak(reply);
+    if (!failed) speakDone(true);
   }
 }
 
@@ -454,7 +550,7 @@ voiceBtn.addEventListener('click', () => {
   voiceOn = !voiceOn;
   localStorage.setItem(LS.voice, voiceOn ? '1' : '0');
   setVoiceBtn();
-  if (voiceOn) { unlockSynth(); speak('Lecture à voix haute activée.'); toast('Jarvis lira ses réponses à voix haute. Vérifie que le mode silencieux est coupé.', 4500); }
+  if (voiceOn) { unlockSynth(); speak(persona().greet(userTitle())); toast('Jarvis lira ses réponses à voix haute. Vérifie que le mode silencieux est coupé.', 4500); }
   else { synth?.cancel(); toast('Lecture à voix haute désactivée.'); }
 });
 chip.addEventListener('click', openSheet);
