@@ -33,3 +33,17 @@ Sur Android : Chrome → menu ⋮ → « Ajouter à l'écran d'accueil ».
 
 Les numéros des championnats changent chaque saison : il faudra alors mettre à
 jour `site/competitions.json` avec les nouveaux liens de la page de recherche FFF.
+
+---
+
+# Jarvis · IA de poche
+
+Assistant IA qui tourne **entièrement dans l'iPhone** (WebGPU), sans compte ni
+serveur : les messages ne quittent pas le téléphone.
+
+**Adresse : https://amine448.github.io/Ben-Yanis/jarvis/**
+
+- Il faut **iOS 26** (ou iOS 18 avec WebGPU activé dans Réglages › Apps › Safari › Avancé › Feature Flags) et Safari.
+- Au premier lancement, on choisit un modèle (Léger ≈ 0,7 Go, Équilibré ≈ 0,9 Go, Avancé ≈ 1,7 Go) qui est téléchargé une seule fois ; ensuite l'appli marche hors ligne.
+- Installation : Safari → **Partager** → **« Sur l'écran d'accueil »**.
+- `site/jarvis/` : l'appli. `web-llm.js` est la bibliothèque [WebLLM](https://github.com/mlc-ai/web-llm) 0.2.89 (licence Apache 2.0, voir `web-llm-LICENSE.txt`) ; les modèles viennent de Hugging Face (`mlc-ai`).
