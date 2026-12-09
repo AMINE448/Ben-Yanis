@@ -1,0 +1,320 @@
+{
+ "district": "Provence",
+ "season": "2026-2027",
+ "search": "https://epreuves.fff.fr/competition/engagement/rechercher?parent.cgNo=71&cgNo=74&type=championnat",
+ "competitions": [
+  {
+   "cp": "1",
+   "name": "Ligue 3",
+   "cat": "National",
+   "path": "1-l3/phase/1/1"
+  },
+  {
+   "cp": "2",
+   "name": "National 1",
+   "cat": "National",
+   "path": "2-n1/phase/1/1"
+  },
+  {
+   "cp": "3",
+   "name": "National 2",
+   "cat": "National",
+   "path": "3-n2/phase/1/1"
+  },
+  {
+   "cp": "454814",
+   "name": "Régional 1",
+   "cat": "Régional",
+   "path": "454814-regional-1-aleo-innovation/phase/1/1"
+  },
+  {
+   "cp": "454613",
+   "name": "Régional 2",
+   "cat": "Régional",
+   "path": "454613-regional-2/phase/1/1"
+  },
+  {
+   "cp": "454614",
+   "name": "Régional 3",
+   "cat": "Régional",
+   "path": "454614-regional-3/phase/1/1"
+  },
+  {
+   "cp": "454618",
+   "name": "U16 Régional 1",
+   "cat": "Régional",
+   "path": "454618-u16-regional-1-futbol-emotion/phase/1/1"
+  },
+  {
+   "cp": "454620",
+   "name": "U15 Régional",
+   "cat": "Régional",
+   "path": "454620-u15-regional/phase/1/1"
+  },
+  {
+   "cp": "457236",
+   "name": "Départemental 1 Olympic Location",
+   "cat": "Seniors",
+   "path": "457236-departemental-1-olympic-location/phase/1/1"
+  },
+  {
+   "cp": "457237",
+   "name": "Départemental 2",
+   "cat": "Seniors",
+   "path": "457237-departemental-2/phase/1/1"
+  },
+  {
+   "cp": "457238",
+   "name": "Départemental 3",
+   "cat": "Seniors",
+   "path": "457238-departemental-3/phase/1/1"
+  },
+  {
+   "cp": "457239",
+   "name": "Vétérans à 11",
+   "cat": "Vétérans & Loisir",
+   "path": "457239-veterans-a-11/phase/1/1"
+  },
+  {
+   "cp": "457240",
+   "name": "Vétérans à 8",
+   "cat": "Vétérans & Loisir",
+   "path": "457240-veterans-a-8/phase/1/1"
+  },
+  {
+   "cp": "457242",
+   "name": "U19 Départemental 1",
+   "cat": "Jeunes",
+   "path": "457242-u19-departemental-1/phase/1/1"
+  },
+  {
+   "cp": "457206",
+   "name": "U19 Départemental 2",
+   "cat": "Jeunes",
+   "path": "457206-u19-departemental-2/phase/1/1"
+  },
+  {
+   "cp": "457243",
+   "name": "U17 Départemental 1",
+   "cat": "Jeunes",
+   "path": "457243-u17-departemental-1/phase/1/1"
+  },
+  {
+   "cp": "457244",
+   "name": "U17 Départemental 2",
+   "cat": "Jeunes",
+   "path": "457244-u17-departemental-2/phase/1/1"
+  },
+  {
+   "cp": "457247",
+   "name": "U16 Départemental 1",
+   "cat": "Jeunes",
+   "path": "457247-u16-departemental-1/phase/1/1"
+  },
+  {
+   "cp": "457249",
+   "name": "U16 Départemental 2",
+   "cat": "Jeunes",
+   "path": "457249-u16-departemental-2/phase/1/1"
+  },
+  {
+   "cp": "457348",
+   "name": "U16 Départemental 3",
+   "cat": "Jeunes",
+   "path": "457348-u16-departemental-3/phase/1/1"
+  },
+  {
+   "cp": "457251",
+   "name": "U15 Départemental 1",
+   "cat": "Jeunes",
+   "path": "457251-u15-departemental-1/phase/1/1"
+  },
+  {
+   "cp": "457252",
+   "name": "U15 Départemental 2",
+   "cat": "Jeunes",
+   "path": "457252-u15-departemental-2/phase/1/1"
+  },
+  {
+   "cp": "457253",
+   "name": "U15 Départemental 3",
+   "cat": "Jeunes",
+   "path": "457253-u15-departemental-3/phase/1/1"
+  },
+  {
+   "cp": "457254",
+   "name": "U15 Départemental 4",
+   "cat": "Jeunes",
+   "path": "457254-u15-departemental-4/phase/1/1"
+  },
+  {
+   "cp": "457255",
+   "name": "U14 Départemental 1",
+   "cat": "Jeunes",
+   "path": "457255-u14-departemental-1/phase/1/1"
+  },
+  {
+   "cp": "457256",
+   "name": "U14 Départemental 2",
+   "cat": "Jeunes",
+   "path": "457256-u14-departemental-2/phase/1/1"
+  },
+  {
+   "cp": "457257",
+   "name": "U14 Départemental 3",
+   "cat": "Jeunes",
+   "path": "457257-u14-departemental-3/phase/1/1"
+  },
+  {
+   "cp": "457258",
+   "name": "U14 Départemental 4",
+   "cat": "Jeunes",
+   "path": "457258-u14-departemental-4/phase/1/1"
+  },
+  {
+   "cp": "457207",
+   "name": "U13 Critérium",
+   "cat": "Jeunes",
+   "path": "457207-u13-criterium/phase/1/1"
+  },
+  {
+   "cp": "457208",
+   "name": "U13 Niveau 1",
+   "cat": "Jeunes",
+   "path": "457208-u13-niveau-1/phase/1/1"
+  },
+  {
+   "cp": "457209",
+   "name": "U13 Niveau 2",
+   "cat": "Jeunes",
+   "path": "457209-u13-niveau-2/phase/1/1"
+  },
+  {
+   "cp": "457210",
+   "name": "U12 Critérium",
+   "cat": "Jeunes",
+   "path": "457210-u12-criterium/phase/1/1"
+  },
+  {
+   "cp": "461674",
+   "name": "U12 Niveau 1",
+   "cat": "Jeunes",
+   "path": "461674-u12-niveau-1/phase/1/1"
+  },
+  {
+   "cp": "457212",
+   "name": "U12 Niveau 2",
+   "cat": "Jeunes",
+   "path": "457212-u12-niveau-2/phase/2/1"
+  },
+  {
+   "cp": "457360",
+   "name": "U11 Critérium",
+   "cat": "Jeunes",
+   "path": "457360-u11-criterium/phase/1/1"
+  },
+  {
+   "cp": "457361",
+   "name": "U11 Niveau 1",
+   "cat": "Jeunes",
+   "path": "457361-u11-niveau-1/phase/1/1"
+  },
+  {
+   "cp": "457213",
+   "name": "U11 Niveau 2",
+   "cat": "Jeunes",
+   "path": "457213-u11-niveau-2/phase/1/1"
+  },
+  {
+   "cp": "457364",
+   "name": "U10 Critérium",
+   "cat": "Jeunes",
+   "path": "457364-u10-criterium/phase/1/1"
+  },
+  {
+   "cp": "457365",
+   "name": "U10 Niveau 1",
+   "cat": "Jeunes",
+   "path": "457365-u10-niveau-1/phase/1/1"
+  },
+  {
+   "cp": "457214",
+   "name": "U10 Niveau 2",
+   "cat": "Jeunes",
+   "path": "457214-u10-niveau-2/phase/1/1"
+  },
+  {
+   "cp": "459355",
+   "name": "Féminines Inter-Districts",
+   "cat": "Féminines",
+   "path": "459355-feminines-inter-districts/phase/2/1"
+  },
+  {
+   "cp": "457215",
+   "name": "Féminines Seniors à 8",
+   "cat": "Féminines",
+   "path": "457215-feminines-seniors-a-8/phase/2/1"
+  },
+  {
+   "cp": "457368",
+   "name": "U18 Féminines à 11",
+   "cat": "Féminines",
+   "path": "457368-u18-feminines-a-11/phase/2/1"
+  },
+  {
+   "cp": "457216",
+   "name": "U18 Féminines à 8",
+   "cat": "Féminines",
+   "path": "457216-u18-feminines-a-8/phase/1/1"
+  },
+  {
+   "cp": "457370",
+   "name": "U15 Féminines à 11",
+   "cat": "Féminines",
+   "path": "457370-u15-feminines-a-11/phase/2/1"
+  },
+  {
+   "cp": "457371",
+   "name": "U15 Féminines à 8",
+   "cat": "Féminines",
+   "path": "457371-u15-feminines-a-8/phase/1/1"
+  },
+  {
+   "cp": "457217",
+   "name": "U12F-U13F",
+   "cat": "Féminines",
+   "path": "457217-u12f-u13f/phase/1/1"
+  },
+  {
+   "cp": "457218",
+   "name": "U10F-U11F",
+   "cat": "Féminines",
+   "path": "457218-u10f-u11f/phase/1/1"
+  },
+  {
+   "cp": "457354",
+   "name": "Futsal Départemental 1",
+   "cat": "Futsal",
+   "path": "457354-futsal-departemental-1/phase/1/1"
+  },
+  {
+   "cp": "457355",
+   "name": "Futsal Départemental 2",
+   "cat": "Futsal",
+   "path": "457355-futsal-departemental-2/phase/1/1"
+  },
+  {
+   "cp": "457356",
+   "name": "U15 Futsal",
+   "cat": "Futsal",
+   "path": "457356-u15-futsal/phase/1/1"
+  },
+  {
+   "cp": "457220",
+   "name": "Football Loisir",
+   "cat": "Vétérans & Loisir",
+   "path": "457220-football-loisir/phase/2/1"
+  }
+ ],
+ "regionSearch": "https://epreuves.fff.fr/competition/engagement/rechercher?parent.cgNo=71&cgNo=71&type=championnat"
+}

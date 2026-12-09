@@ -1,0 +1,174 @@
+/* Foot Provence – ambiance terrain de foot en nocturne */
+:root {
+  --night: #07140d;
+  --bg: #0b1a12;
+  --card: #12261a;
+  --card-2: #183223;
+  --line: rgba(255, 255, 255, .08);
+  --ink: #f2f7f3;
+  --muted: #93a99b;
+  --grass: #1f8a4c;
+  --grass-2: #26a85c;
+  --lime: #c8f53c;
+  --gold: #ffc93c;
+  --red: #ff5a5f;
+  --radius: 16px;
+  --display: "Arial Black", "Helvetica Neue", Impact, system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; background: var(--night); }
+body {
+  margin: 0;
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+
+/* ---------- barre du haut */
+.top {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 6px;
+  padding: calc(env(safe-area-inset-top) + 8px) 12px 8px;
+  background: rgba(7, 20, 13, .88);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; flex: 1; }
+.brand img { width: 34px; height: 34px; border-radius: 9px; box-shadow: 0 0 0 1px rgba(90,160,255,.35), 0 0 14px rgba(60,130,255,.35); }
+.brand em { color: #4fb3ff; font-style: italic; }
+.brand span { font: italic 900 18px/1 var(--display); text-transform: uppercase; letter-spacing: .5px; }
+.icon-btn { background: var(--card); border: 1px solid var(--line); width: 40px; height: 40px; border-radius: 12px; cursor: pointer; display: grid; place-items: center; color: var(--ink); }
+.icon-btn:active { transform: scale(.94); }
+
+main { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 0 0 30px; }
+.loading, .empty { color: var(--muted); text-align: center; padding: 40px 16px; }
+
+/* ---------- bandeau terrain */
+.hero {
+  position: relative; overflow: hidden;
+  margin: 12px 12px 0; padding: 26px 20px 20px; border-radius: 22px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.045) 0 44px, transparent 44px 88px),
+    radial-gradient(120% 90% at 50% 0%, #2fbf6a 0%, #1a7d43 55%, #0f5530 100%);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .8), inset 0 0 0 1px rgba(255,255,255,.08);
+}
+.pitch {
+  position: absolute; inset: 0; pointer-events: none; opacity: .32;
+  background:
+    radial-gradient(circle at 100% 50%, transparent 74px, #fff 75px, #fff 77px, transparent 78px),
+    linear-gradient(#fff, #fff) right 0 top 0 / 2px 100% no-repeat,
+    radial-gradient(circle at 100% 50%, #fff 4px, transparent 5px);
+  -webkit-mask: linear-gradient(90deg, transparent 35%, #000 100%);
+  mask: linear-gradient(90deg, transparent 35%, #000 100%);
+}
+.kicker {
+  position: relative; display: inline-block; margin: 0 0 10px; padding: 4px 10px; border-radius: 99px;
+  background: rgba(0,0,0,.28); font: 800 11.5px/1.2 system-ui, sans-serif; letter-spacing: 1.2px; text-transform: uppercase; color: var(--lime);
+}
+.hero h1 {
+  position: relative; margin: 0; font: italic 900 34px/1 var(--display); text-transform: uppercase; letter-spacing: -.5px;
+  text-shadow: 0 3px 0 rgba(0,0,0,.25);
+}
+.hero h1 em { color: var(--lime); font-style: italic; }
+.hero-sub { position: relative; margin: 10px 0 16px; font-size: 14px; color: rgba(255,255,255,.85); max-width: 420px; }
+
+.search { position: relative; display: block; }
+.search input {
+  width: 100%; padding: 14px 14px 14px 44px; border-radius: 14px; border: 0;
+  background: #fff; color: #0b1a12; font-size: 16px; font-weight: 600; outline: none;
+  box-shadow: 0 6px 18px rgba(0,0,0,.25);
+}
+.search input::placeholder { color: #7d8b82; font-weight: 500; }
+.search input:focus { box-shadow: 0 0 0 3px var(--lime), 0 6px 18px rgba(0,0,0,.25); }
+.search svg { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--grass); z-index: 1; }
+
+/* ---------- catégories */
+.chips {
+  position: sticky; top: calc(env(safe-area-inset-top) + 57px); z-index: 5;
+  display: flex; gap: 8px; overflow-x: auto; padding: 14px 12px 12px; scrollbar-width: none;
+  background: linear-gradient(var(--bg) 75%, transparent);
+}
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; padding: 9px 15px; border-radius: 99px; border: 1px solid var(--line); background: var(--card);
+  font: 800 13.5px/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; cursor: pointer; color: var(--muted);
+}
+.chip.on { background: var(--lime); border-color: var(--lime); color: #0b1a12; }
+
+/* ---------- sections */
+.sec { padding: 0 12px; margin-top: 10px; }
+.sec-head { display: flex; align-items: baseline; gap: 10px; margin: 14px 4px 10px; }
+.sec-head h2 { margin: 0; font: italic 900 20px/1 var(--display); text-transform: uppercase; letter-spacing: .2px; }
+.sec-head span { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+.list { display: grid; gap: 10px; }
+
+/* ---------- carte championnat */
+.comp {
+  --accent: var(--grass-2);
+  position: relative; display: flex; align-items: center; gap: 11px;
+  padding: 12px 4px 12px 12px; border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--card-2), var(--card));
+  border: 1px solid var(--line); overflow: hidden;
+}
+.comp::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); }
+.cat-national { --accent: #4fb3ff; }
+.cat-regional { --accent: var(--gold); }
+.cat-veterans-loisir { --accent: #8ecae6; }
+.cat-jeunes { --accent: #4cc9f0; }
+.cat-feminines { --accent: #ff7eb6; }
+.cat-futsal { --accent: #ff9f1c; }
+
+.jersey {
+  flex: none; width: 48px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--accent); color: #0b1a12;
+  clip-path: polygon(22% 0, 36% 6%, 64% 6%, 78% 0, 100% 14%, 92% 34%, 84% 30%, 84% 100%, 16% 100%, 16% 30%, 8% 34%, 0 14%);
+}
+.jersey b { font: italic 900 15px/1 var(--display); margin-top: 7px; letter-spacing: -.5px; }
+.jersey small { font: 800 8.5px/1 system-ui, sans-serif; letter-spacing: .4px; margin-top: 3px; }
+
+.comp .grow { flex: 1; min-width: 0; }
+.title { font-weight: 800; font-size: 15.5px; line-height: 1.25; }
+.meta { color: var(--muted); font-size: 12.5px; }
+.links { display: flex; gap: 6px; margin-top: 8px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 5px; padding: 8px 10px; border-radius: 10px; white-space: nowrap;
+  background: rgba(255,255,255,.08); color: var(--ink); text-decoration: none; font-weight: 700; font-size: 13px;
+  border: 1px solid var(--line);
+}
+.btn-main { background: var(--lime); color: #0b1a12; border-color: var(--lime); }
+.btn:active { transform: scale(.96); }
+.fav-btn { align-self: flex-start; background: none; border: 0; padding: 4px; color: rgba(255,255,255,.35); cursor: pointer; border-radius: 10px; flex: none; }
+.fav-btn.on { color: var(--gold); }
+
+/* ---------- équipes */
+.team { display: flex; align-items: center; gap: 10px; padding: 14px 8px 14px 16px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--lime); }
+.team a { text-decoration: none; }
+.del { background: none; border: 0; color: var(--muted); font-size: 15px; padding: 10px; cursor: pointer; flex: none; }
+.add { margin-top: 10px; padding: 0 16px; border-radius: var(--radius); background: var(--card); border: 1px dashed rgba(255,255,255,.18); }
+.add summary { padding: 14px 0; font-weight: 800; cursor: pointer; color: var(--lime); list-style: none; }
+.add summary::-webkit-details-marker { display: none; }
+.add ol { margin: 0 0 12px; padding-left: 20px; color: var(--muted); font-size: 13.5px; }
+.add form { display: grid; gap: 8px; padding-bottom: 16px; }
+.add input { width: 100%; padding: 12px; border-radius: 11px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 16px; }
+.add button { padding: 12px; border-radius: 11px; border: 0; background: var(--lime); color: #0b1a12; font-weight: 900; font-size: 15px; cursor: pointer; text-transform: uppercase; letter-spacing: .4px; }
+.hint { background: var(--card); border: 1px dashed rgba(255,255,255,.18); border-radius: var(--radius); padding: 15px; color: var(--muted); font-size: 13.5px; }
+
+/* ---------- aide installation iPhone */
+.install { display: flex; gap: 10px; align-items: flex-start; background: var(--card-2); border: 1px solid rgba(200,245,60,.35); border-radius: var(--radius); padding: 13px 14px; margin: 12px 12px 0; font-size: 13.5px; line-height: 1.5; }
+.install b { color: var(--lime); }
+.install svg { vertical-align: -3px; }
+.install button { margin-left: auto; background: rgba(255,255,255,.1); border: 0; color: #fff; border-radius: 99px; width: 28px; height: 28px; flex: none; cursor: pointer; }
+
+/* ---------- bas de page */
+.ext { display: block; text-align: center; margin: 22px 12px 0; color: var(--muted); font-size: 13px; }
+.foot { max-width: 760px; margin: 0 auto; padding: 8px 16px calc(env(safe-area-inset-bottom) + 24px); color: rgba(255,255,255,.4); font-size: 12px; text-align: center; }
+.foot p { margin: 4px 0; }
+.toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 22px); transform: translate(-50%, 30px); background: var(--lime); color: #0b1a12; padding: 11px 18px; border-radius: 12px; font-weight: 800; font-size: 14px; opacity: 0; transition: .25s; pointer-events: none; box-shadow: 0 10px 30px rgba(0,0,0,.5); white-space: nowrap; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
