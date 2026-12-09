@@ -1,7 +1,7 @@
 # Foot Provence
 
 Petite appli pour iPhone (et Android) qui donne un accès rapide aux classements
-et résultats des 44 championnats du **District de Provence**, à partager entre amis.
+et résultats de la **R1, R2, R3 (Ligue Méditerranée)** et des 44 championnats du **District de Provence**, à partager entre amis.
 
 **Adresse : https://amine448.github.io/Ben-Yanis/**
 
@@ -11,7 +11,7 @@ Application personnelle et non officielle.
 
 ## Fonctions
 
-- Les 44 championnats rangés par catégorie (Seniors, Vétérans & Loisir, Jeunes, Féminines, Futsal), avec un bouton **Classement** et un bouton **Résultats** pour chacun.
+- R1, R2, R3 et les 44 championnats du district, rangés par catégorie (Régional, Seniors, Vétérans & Loisir, Jeunes, Féminines, Futsal), avec des filtres en haut, avec un bouton **Classement** et un bouton **Résultats** pour chacun.
 - Recherche (ex. « U15 », « D2 »).
 - ☆ **Mes championnats** : les favoris s'affichent en haut.
 - **Mes équipes** : on colle le lien de la page FFF d'une équipe pour l'avoir en raccourci.
