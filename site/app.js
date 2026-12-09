@@ -10,6 +10,7 @@
   const FAV_KEY = 'fp-championnats';
   const TEAM_KEY = 'fp-equipes';
   const CATS = [
+    { id: 'National', label: 'National', sub: 'Ligue 3 · N1 · N2' },
     { id: 'Régional', label: 'Régional', sub: 'Ligue Méditerranée' },
     { id: 'Seniors', label: 'Seniors', sub: 'District de Provence' },
     { id: 'Vétérans & Loisir', label: 'Vétérans', sub: 'Vétérans & Loisir' },
@@ -39,11 +40,13 @@
     const n = c.name;
     let m;
     if ((m = n.match(/^R[ée]gional (\d)/i))) return { big: 'R' + m[1], small: '' };
+    if ((m = n.match(/^Ligue (\d)/i))) return { big: 'L' + m[1], small: '' };
+    if ((m = n.match(/^National (\d)/i))) return { big: 'N' + m[1], small: '' };
     if ((m = n.match(/^U(\d+)F?-?U?(\d+)?F/i)) && /F\b|F-/.test(n)) return { big: 'U' + m[1], small: 'FÉM' };
     if ((m = n.match(/^U(\d+)/i))) {
-      const lvl = n.match(/D[ée]partemental (\d)|Niveau (\d)|Crit[ée]rium|F[ée]minines|Futsal/i);
+      const lvl = n.match(/D[ée]partemental (\d)|Niveau (\d)|R[ée]gional ?(\d)?|Crit[ée]rium|F[ée]minines|Futsal/i);
       let small = '';
-      if (lvl) small = lvl[1] ? 'D' + lvl[1] : lvl[2] ? 'N' + lvl[2] : /crit/i.test(lvl[0]) ? 'CRIT' : /fut/i.test(lvl[0]) ? 'FUT' : 'FÉM';
+      if (lvl) small = lvl[1] ? 'D' + lvl[1] : lvl[2] ? 'N' + lvl[2] : /^r/i.test(lvl[0]) ? 'R' + (lvl[3] || '') : /crit/i.test(lvl[0]) ? 'CRIT' : /fut/i.test(lvl[0]) ? 'FUT' : 'FÉM';
       return { big: 'U' + m[1], small };
     }
     if ((m = n.match(/^Futsal D[ée]partemental (\d)/i))) return { big: 'D' + m[1], small: 'FUT' };
@@ -140,7 +143,7 @@
         <div class="pitch" aria-hidden="true"></div>
         <p class="kicker">Saison ${esc(data.season)}</p>
         <h1>Le foot en <em>Provence</em></h1>
-        <p class="hero-sub">R1 · R2 · R3 et les ${data.competitions.filter(c => c.cat !== 'Régional').length} championnats du district. Classements et résultats officiels en un geste.</p>
+        <p class="hero-sub">L3 · N1 · N2 · R1 · R2 · R3 et les ${data.competitions.filter(c => !['Régional', 'National'].includes(c.cat)).length} championnats du district. Classements et résultats officiels en un geste.</p>
         <label class="search">
           <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
           <input id="q" type="search" placeholder="R1, D2, U15, futsal…" autocomplete="off">

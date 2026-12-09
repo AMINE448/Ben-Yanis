@@ -118,6 +118,7 @@ main { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 0 0 30px
   border: 1px solid var(--line); overflow: hidden;
 }
 .comp::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); }
+.cat-national { --accent: #4fb3ff; }
 .cat-regional { --accent: var(--gold); }
 .cat-veterans-loisir { --accent: #8ecae6; }
 .cat-jeunes { --accent: #4cc9f0; }
