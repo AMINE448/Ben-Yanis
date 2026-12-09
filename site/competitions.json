@@ -1,8 +1,26 @@
 {
- "district": "District de Provence",
+ "district": "Provence",
  "season": "2026-2027",
  "search": "https://epreuves.fff.fr/competition/engagement/rechercher?parent.cgNo=71&cgNo=74&type=championnat",
  "competitions": [
+  {
+   "cp": "454814",
+   "name": "Régional 1",
+   "cat": "Régional",
+   "path": "454814-regional-1-aleo-innovation/phase/1/1"
+  },
+  {
+   "cp": "454613",
+   "name": "Régional 2",
+   "cat": "Régional",
+   "path": "454613-regional-2/phase/1/1"
+  },
+  {
+   "cp": "454614",
+   "name": "Régional 3",
+   "cat": "Régional",
+   "path": "454614-regional-3/phase/1/1"
+  },
   {
    "cp": "457236",
    "name": "Départemental 1 Olympic Location",
@@ -267,5 +285,6 @@
    "cat": "Vétérans & Loisir",
    "path": "457220-football-loisir/phase/2/1"
   }
- ]
+ ],
+ "regionSearch": "https://epreuves.fff.fr/competition/engagement/rechercher?parent.cgNo=71&cgNo=71&type=championnat"
 }
