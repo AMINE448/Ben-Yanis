@@ -222,7 +222,7 @@
   document.getElementById('share').onclick = async () => {
     const url = location.href.split('#')[0];
     try {
-      if (navigator.share) await navigator.share({ title: 'Foot Provence', text: 'Classements et résultats R1, R2, R3 et District de Provence', url });
+      if (navigator.share) await navigator.share({ title: 'Foot Provence 360', text: 'Classements et résultats R1, R2, R3 et District de Provence', url });
       else { await navigator.clipboard.writeText(url); toast('Lien copié'); }
     } catch (err) {
       if (err.name !== 'AbortError') toast('Copie impossible');

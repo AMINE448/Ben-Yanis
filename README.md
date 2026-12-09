@@ -1,4 +1,4 @@
-# Foot Provence
+# Foot Provence 360
 
 Petite appli pour iPhone (et Android) qui donne un accès rapide aux classements
 et résultats de la **R1, R2, R3 (Ligue Méditerranée)** et des 44 championnats du **District de Provence**, à partager entre amis.

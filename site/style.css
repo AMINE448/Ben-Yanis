@@ -41,7 +41,8 @@ button { font: inherit; color: inherit; }
   border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; flex: 1; }
-.brand img { width: 32px; height: 32px; border-radius: 9px; }
+.brand img { width: 34px; height: 34px; border-radius: 9px; box-shadow: 0 0 0 1px rgba(90,160,255,.35), 0 0 14px rgba(60,130,255,.35); }
+.brand em { color: #4fb3ff; font-style: italic; }
 .brand span { font: italic 900 18px/1 var(--display); text-transform: uppercase; letter-spacing: .5px; }
 .icon-btn { background: var(--card); border: 1px solid var(--line); width: 40px; height: 40px; border-radius: 12px; cursor: pointer; display: grid; place-items: center; color: var(--ink); }
 .icon-btn:active { transform: scale(.94); }
