@@ -1,6 +1,6 @@
 /* Service worker : l'appli s'ouvre même sans réseau.
    Fichiers de l'appli : cache d'abord. Liste et code : réseau d'abord, cache en secours. */
-const CACHE = 'foot-provence-v4';
+const CACHE = 'foot-provence-v5';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'icon-192.png', 'favicon.png', 'apple-touch-icon.png', 'manifest.webmanifest', 'competitions.json'];
 
 self.addEventListener('install', e => {

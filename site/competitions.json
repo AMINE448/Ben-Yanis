@@ -4,6 +4,24 @@
  "search": "https://epreuves.fff.fr/competition/engagement/rechercher?parent.cgNo=71&cgNo=74&type=championnat",
  "competitions": [
   {
+   "cp": "1",
+   "name": "Ligue 3",
+   "cat": "National",
+   "path": "1-l3/phase/1/1"
+  },
+  {
+   "cp": "2",
+   "name": "National 1",
+   "cat": "National",
+   "path": "2-n1/phase/1/1"
+  },
+  {
+   "cp": "3",
+   "name": "National 2",
+   "cat": "National",
+   "path": "3-n2/phase/1/1"
+  },
+  {
    "cp": "454814",
    "name": "Régional 1",
    "cat": "Régional",
@@ -20,6 +38,18 @@
    "name": "Régional 3",
    "cat": "Régional",
    "path": "454614-regional-3/phase/1/1"
+  },
+  {
+   "cp": "454618",
+   "name": "U16 Régional 1",
+   "cat": "Régional",
+   "path": "454618-u16-regional-1-futbol-emotion/phase/1/1"
+  },
+  {
+   "cp": "454620",
+   "name": "U15 Régional",
+   "cat": "Régional",
+   "path": "454620-u15-regional/phase/1/1"
   },
   {
    "cp": "457236",
