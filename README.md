@@ -29,6 +29,20 @@ Sur Android : Chrome → menu ⋮ → « Ajouter à l'écran d'accueil ».
 - `site/competitions.json` : la liste des championnats et leurs liens FFF.
 - `.github/workflows/publier.yml` : publie `site/` sur la branche `gh-pages` (GitHub Pages) à chaque modification de `master`.
 
+## Vérificateur anti-IA
+
+`outils/fingerprint_check.py` vérifie qu'un texte en français ne « fait pas IA »
+avant de le publier : 24 formulations interdites, accents manquants, questions
+rhétoriques, conclusions formelles, négations trop scolaires, tics verbaux.
+Score sur 100, minimum 55 ; une formulation corporate bloque le texte.
+
+```bash
+python3 outils/fingerprint_check.py texte.txt          # vérifier
+python3 outils/fingerprint_check.py texte.txt --tics   # ajouter 2-3 tics verbaux
+```
+
+Le skill `.claude/skills/verif-anti-ia` le fait lancer par Claude avant chaque texte à publier.
+
 ## Nouvelle saison
 
 Les numéros des championnats changent chaque saison : il faudra alors mettre à
